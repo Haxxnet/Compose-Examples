@@ -361,6 +361,7 @@ A [blog](https://en.wikipedia.org/wiki/Blog) is a discussion or informational we
 [E-commerce](https://en.wikipedia.org/wiki/E-commerce) software.
 
 - [EverShop](examples/evershop) - EverShop is a GraphQL Based and React ecommerce platform with essential commerce features. Built with React, modular and fully customizable.
+- [ShopNex](examples/shopnex) - ShopNex is an open-source, self-hosted Shopify alternative with a storefront, an admin dashboard, themes and payment apps.
 
 ### Analytics
 

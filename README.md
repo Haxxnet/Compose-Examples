@@ -317,6 +317,7 @@ A [pastebin](https://en.wikipedia.org/wiki/Pastebin) is a type of online content
 [Note taking](https://en.wikipedia.org/wiki/Note-taking) editors.
 
 - [Excalidraw](examples/excalidraw) - Excalidraw is a virtual collaborative whiteboard tool that lets you easily sketch diagrams that have a hand-drawn feel to them.
+- [Slatebox](examples/slatebox) - Slatebox is a real-time team canvas for diagrams, mind maps, whiteboards and presentations, with guests who need no account.
 - [HedgeDoc](examples/hedgedoc) - HedgeDoc lets you create real-time collaborative markdown notes.
 - [Overleaf](examples/overleaf) - Overleaf is a collaborative cloud-based LaTeX editor used for writing, editing and publishing scientific documents.
 - [Obsidian-Gitsync-Perlite](https://github.com/l4rm4nd/Obsidian-Gitsync-Perlite) - Continuously sync Obsidian markdown notes from GitHub and publish it for the webs.

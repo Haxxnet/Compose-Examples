@@ -1,0 +1,29 @@
+services:
+
+  slatebox:
+    image: ghcr.io/slatebox/slatebox:2.9.1 # one image: app, live relay and MongoDB
+    container_name: slatebox
+    restart: unless-stopped
+    volumes:
+      - ${DOCKER_VOLUME_STORAGE:-/mnt/docker-volumes}/slatebox/data:/data
+    ports:
+      - 7070:7070
+    expose:
+      - 7070
+    environment:
+      # the address people open; set your own domain behind a reverse proxy
+      - SLATEBOX_URL=http://localhost:7070
+      # 32 random bytes in base64: openssl rand -base64 32
+      # keep it with your backups, they do not contain it
+      - SLATEBOX_KEY_ENCRYPTION_KEY=CHANGE_ME_TO_32_RANDOM_BYTES_BASE64
+    #networks:
+    #  - proxy
+    #labels:
+    #  - traefik.enable=true
+    #  - traefik.http.routers.slatebox.rule=Host(`slatebox.example.com`)
+    #  - traefik.http.services.slatebox.loadbalancer.server.port=7070
+    #  - traefik.docker.network=proxy
+
+#networks:
+#  proxy:
+#    external: true

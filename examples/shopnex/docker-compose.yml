@@ -1,0 +1,49 @@
+services:
+
+  app:
+    image: ghcr.io/shopnex-ai/shopnex:latest
+    container_name: shopnex
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgres://shopnex:shopnex@database:5432/shopnex
+      APP_URL: http://localhost:3000
+    depends_on:
+      database:
+        condition: service_healthy
+    volumes:
+      - ${DOCKER_VOLUME_STORAGE:-/mnt/docker-volumes}/shopnex/data:/data
+    ports:
+      - 3000:3000
+    expose:
+      - 3000
+    #networks:
+    #  - proxy
+    #labels:
+    #  - traefik.enable=true
+    #  - traefik.docker.network=proxy
+    #  - traefik.http.routers.shopnex.rule=Host(`shop.example.com`)
+    #  - traefik.http.services.shopnex.loadbalancer.server.port=3000
+
+  database:
+    image: postgres:17-alpine
+    container_name: shopnex-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: shopnex
+      POSTGRES_PASSWORD: shopnex
+      POSTGRES_DB: shopnex
+    volumes:
+      - ${DOCKER_VOLUME_STORAGE:-/mnt/docker-volumes}/shopnex/psqldata:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U shopnex']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    expose:
+      - 5432
+    #networks:
+    #  - proxy
+
+#networks:
+#  proxy:
+#    external: true

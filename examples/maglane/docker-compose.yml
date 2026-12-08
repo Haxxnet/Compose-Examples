@@ -1,0 +1,123 @@
+services:
+
+  backend-volume-init:
+    image: alpine:3.23
+    container_name: maglane-volume-init
+    user: "0:0"
+    command:
+      - /bin/sh
+      - -ec
+      - |
+        chown -R 65532:65532 /app/data /browser-cache
+        chmod 700 /app/data /browser-cache
+    volumes:
+      - ${DOCKER_VOLUME_STORAGE:-/mnt/docker-volumes}/maglane/backend-data:/app/data
+      - ${DOCKER_VOLUME_STORAGE:-/mnt/docker-volumes}/maglane/browser-cache:/browser-cache
+    restart: "no"
+
+  postgres:
+    image: postgres:17
+    container_name: maglane-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${DB_USERNAME:-maglane_user}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-ChangeMeToAStrongDbPassword}
+      POSTGRES_DB: ${DB_NAME:-maglane}
+    volumes:
+      - ${DOCKER_VOLUME_STORAGE:-/mnt/docker-volumes}/maglane/postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 5s
+    networks:
+      - maglane-internal
+
+  redis:
+    image: redis:7-alpine
+    container_name: maglane-redis
+    restart: unless-stopped
+    environment:
+      - REDIS_PASSWORD=${REDIS_PASSWORD:-}
+    command:
+      - /bin/sh
+      - -ec
+      - |
+        if [ -n "$${REDIS_PASSWORD:-}" ]; then
+          exec redis-server --appendonly yes --requirepass "$${REDIS_PASSWORD}" --masterauth "$${REDIS_PASSWORD}"
+        fi
+        exec redis-server --appendonly yes
+    volumes:
+      - ${DOCKER_VOLUME_STORAGE:-/mnt/docker-volumes}/maglane/redis:/data
+    networks:
+      - maglane-internal
+
+  backend:
+    image: maglane/backend:${MAGLANE_VERSION:-latest}
+    container_name: maglane-backend
+    restart: unless-stopped
+    command:
+      - -rod=bin=/usr/lib/chromium/chromium
+    ports:
+      - "127.0.0.1:5656:5656/tcp"
+      - "20000-20100:20000-20100/tcp"
+      - "20000-20100:20000-20100/udp"
+    environment:
+      - MAGLANE_ENV=${MAGLANE_ENV:-development}
+      - PROXY_ENCRYPTION_KEY=${PROXY_ENCRYPTION_KEY:-ChangeMeToAStrongEncryptionKey}
+      - PROXY_QUEUE_ENCRYPT_CREDENTIALS=${PROXY_QUEUE_ENCRYPT_CREDENTIALS:-false}
+      - JWT_SECRET=${JWT_SECRET:-}
+      - DB_HOST=postgres
+      - DB_PORT=5432
+      - DB_NAME=${DB_NAME:-maglane}
+      - DB_USERNAME=${DB_USERNAME:-maglane_user}
+      - DB_PASSWORD=${DB_PASSWORD:-ChangeMeToAStrongDbPassword}
+      - DB_SSLMODE=${DB_SSLMODE:-disable}
+      - DB_AUTO_MIGRATE=${DB_AUTO_MIGRATE:-false}
+      - redisUrl=redis://redis:6379
+      - REDIS_MODE=single
+      - REDIS_PASSWORD=${REDIS_PASSWORD:-}
+      - CORS_ALLOWED_ORIGINS=${CORS_ALLOWED_ORIGINS:-http://localhost:5050,http://127.0.0.1:5050}
+      - ALLOW_INSECURE_REGISTRATION_DEFAULTS=${ALLOW_INSECURE_REGISTRATION_DEFAULTS:-true}
+    volumes:
+      - ${DOCKER_VOLUME_STORAGE:-/mnt/docker-volumes}/maglane/backend-data:/app/data
+      - ${DOCKER_VOLUME_STORAGE:-/mnt/docker-volumes}/maglane/browser-cache:/home/nonroot/.cache/rod
+    depends_on:
+      backend-volume-init:
+        condition: service_completed_successfully
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_started
+    stop_grace_period: 90s
+    networks:
+      - maglane-internal
+      - maglane-net
+
+  frontend:
+    image: maglane/frontend:${MAGLANE_VERSION:-latest}
+    container_name: maglane-frontend
+    restart: unless-stopped
+    ports:
+      - "5050:80/tcp"
+    expose:
+      - 80
+    depends_on:
+      - backend
+    networks:
+      - maglane-internal
+      - maglane-net
+      #- proxy
+    #labels:
+    #  - traefik.enable=true
+    #  - traefik.docker.network=proxy
+    #  - traefik.http.routers.maglane.rule=Host(`maglane.example.com`)
+    #  - traefik.http.services.maglane.loadbalancer.server.port=80
+
+networks:
+  maglane-internal:
+    internal: true
+  maglane-net:
+  #proxy:
+  #  external: true

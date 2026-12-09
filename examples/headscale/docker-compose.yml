@@ -1,7 +1,7 @@
 services:
 
   headscale:
-    image: headscale/headscale:v0.28
+    image: headscale/headscale:v0.29
     container_name: headscale    
     pull_policy: always
     restart: unless-stopped

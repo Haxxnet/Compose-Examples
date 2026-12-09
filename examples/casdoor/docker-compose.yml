@@ -1,7 +1,7 @@
 services:
 
   casdoor:
-    image: casbin/casdoor:2.353.0
+    image: casbin/casdoor:2.353.1
     container_name: casdoor
     restart: unless-stopped
     depends_on:

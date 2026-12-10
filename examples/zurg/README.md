@@ -1,5 +1,6 @@
 # References
 
+- https://zurg.debridmediamanager.com/
 - https://github.com/debridmediamanager/zurg-public
 - https://notes.debridmediamanager.com/zurg/
 

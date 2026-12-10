@@ -15,16 +15,12 @@ services:
 
     # Optional - feeds rex public domain films from the Internet Archive with no setup
     rex-addons:
-        image: ghcr.io/debridmediamanager/rex-addons:0.12.0
+        image: ghcr.io/debridmediamanager/rex-addons:0.12.1
         container_name: rex-addons
         # Talks to rex at 127.0.0.1:32400; its settings page is on 127.0.0.1:32410, this host only
         network_mode: host
         volumes:
-            # rex-addons runs as uid 1000; a named volume keeps /data writable for it
-            - rex-addons-data:/data
+            - ${DOCKER_VOLUME_STORAGE:-/mnt/docker-volumes}/rex-addons/data:/data # addons, settings and caches
         restart: unless-stopped
         depends_on:
             - rex
-
-volumes:
-    rex-addons-data:

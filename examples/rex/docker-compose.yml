@@ -1,0 +1,30 @@
+services:
+
+    rex:
+        image: ghcr.io/debridmediamanager/rex:0.6.0
+        container_name: rex
+        # Host networking, as for Plex: LAN discovery, and rex announces its LAN address once claimed.
+        # rex uses port 32400, so it cannot run beside a Plex Media Server on the same host.
+        network_mode: host
+        environment:
+            - TZ=Europe/Berlin
+        volumes:
+            - ${DOCKER_VOLUME_STORAGE:-/mnt/docker-volumes}/rex/config:/config # catalog (rex.db) and claim
+        restart: unless-stopped
+        stop_grace_period: 30s
+
+    # Optional - feeds rex public domain films from the Internet Archive with no setup
+    rex-addons:
+        image: ghcr.io/debridmediamanager/rex-addons:0.12.0
+        container_name: rex-addons
+        # Talks to rex at 127.0.0.1:32400; its settings page is on 127.0.0.1:32410, this host only
+        network_mode: host
+        volumes:
+            # rex-addons runs as uid 1000; a named volume keeps /data writable for it
+            - rex-addons-data:/data
+        restart: unless-stopped
+        depends_on:
+            - rex
+
+volumes:
+    rex-addons-data:

@@ -1,0 +1,51 @@
+services:
+
+    zurg:
+        image: ghcr.io/debridmediamanager/zurg-public:v1.0.2
+        container_name: zurg
+        # zurg keeps config.yml, its library cache and its logs in /config
+        entrypoint: ["/app/zurg"]
+        working_dir: /config
+        environment:
+            - TOKEN=${ZURG_TOKEN:-} # your Real-Debrid API token from https://real-debrid.com/apitoken; seeds config.yml on the first start
+            - LOG_LEVEL=INFO
+        volumes:
+            - ${DOCKER_VOLUME_STORAGE:-/mnt/docker-volumes}/zurg/config:/config
+        restart: unless-stopped
+        ports:
+            - 9999:9999/tcp # dashboard on /, WebDAV on /dav/
+        expose:
+            - 9999
+        healthcheck:
+            test: ["CMD", "curl", "-fs", "http://localhost:9999/http/version.txt"]
+            interval: 10s
+            timeout: 10s
+            start_period: 60s
+            retries: 1000
+
+    # Optional - mounts the library as a folder for Plex, Jellyfin or Emby on the same host
+    rclone:
+        image: rclone/rclone:1.76.1
+        container_name: zurg-rclone
+        command: >-
+            mount ":webdav,url='http://zurg:9999/dav/',vendor=other,pacer_min_sleep=0:" /data
+            --allow-other --allow-non-empty --uid=1000 --gid=1000
+            --dir-cache-time=10s --vfs-cache-mode=full --cache-dir=/cache
+        cap_add:
+            - SYS_ADMIN
+        devices:
+            - /dev/fuse:/dev/fuse
+        security_opt:
+            - apparmor:unconfined
+        volumes:
+            - type: bind
+              source: ${DOCKER_VOLUME_STORAGE:-/mnt/docker-volumes}/zurg/mount
+              target: /data
+              bind:
+                  propagation: rshared
+                  create_host_path: true
+            - ${DOCKER_VOLUME_STORAGE:-/mnt/docker-volumes}/zurg/rclone-cache:/cache
+        restart: unless-stopped
+        depends_on:
+            zurg:
+                condition: service_healthy

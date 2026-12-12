@@ -1,7 +1,7 @@
 services:
 
     zurg:
-        image: ghcr.io/debridmediamanager/zurg-public:v1.0.1
+        image: ghcr.io/debridmediamanager/zurg-public:v1.0.2
         container_name: zurg
         # zurg keeps config.yml, its library cache and its logs in /config
         entrypoint: ["/app/zurg"]

@@ -1,7 +1,7 @@
 services:
 
     rex:
-        image: ghcr.io/debridmediamanager/rex:0.6.0
+        image: ghcr.io/debridmediamanager/rex:0.7.0
         container_name: rex
         # Host networking, as for Plex: LAN discovery, and rex announces its LAN address once claimed.
         # rex uses port 32400, so it cannot run beside a Plex Media Server on the same host.

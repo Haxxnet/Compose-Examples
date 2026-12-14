@@ -478,6 +478,7 @@ Software that does not fit in another section.
 - [Network-Multitool](examples/network-multitool) - Multi-arch multitool for container network troubleshooting.
 - [IT-Tools](examples/it-tools) - Collection of handy online tools for developers, with great UX.
 - [Scratch-Map](examples/scratch-map) - An open-source scratch-off style map to track your travels.
+- [OpenAthlete](examples/openathlete) - Training platform for endurance athletes and coaches with planning, watch sync and training load. Alternative to TrainingPeaks.
 
 ## 🌟 Star History
 [![Star History Chart](https://star-history.dera.page/svg?repos=Haxxnet/Compose-Examples&type=Date)](https://star-history.dera.page/#Haxxnet/Compose-Examples&type=Date)

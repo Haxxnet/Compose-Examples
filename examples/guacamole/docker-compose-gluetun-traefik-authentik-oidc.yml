@@ -66,13 +66,14 @@ services:
     environment:
       - VPN_SERVICE_PROVIDER=custom
       - VPN_TYPE=wireguard
-      - DNS_ADDRESS=1.1.1.1,1.0.0.1
+      - DNS_UPSTREAM_RESOLVER_TYPE=plain
+      - DNS_UPSTREAM_PLAIN_ADDRESSES=1.1.1.1:53,1.0.0.1:53
       - WIREGUARD_ENDPOINT_IP=127.0.0.1 # add your wan ipv4 here of wg server
       - WIREGUARD_ENDPOINT_PORT=51820
       - WIREGUARD_PUBLIC_KEY='<PUBKEY>' # add your wg public  key here
       - WIREGUARD_PRIVATE_KEY='<PRIVKEY>' # add your wg private key here
       - WIREGUARD_PRESHARED_KEY='<PSK>' # add your wg pre-shared key here
-      - WIREGUARD_ADDRESSES='0.0.0.0/32' # add your client ipv4/ipv6 here
+      - WIREGUARD_ADDRESSES='<CLIENT_VPN_IP/32>' # add your client ipv4/ipv6 here
     volumes:
       - ${DOCKER_VOLUME_STORAGE:-/mnt/docker-volumes}/gluetun/configs/gluetun:/gluetun
     restart: always

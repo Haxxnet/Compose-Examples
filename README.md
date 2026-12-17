@@ -388,6 +388,7 @@ Software that helps to increase security and privacy.
 - [Firefox](examples/firefox) - Firefox by linuxserver.io allows you to run the popular Firefox web broser on a remote server.
 - [Nitter](examples/nitter) - Nitter is an alternative front-end to Twitter, and was inspired by Invidious.
 - [Unify Network Application](examples/unify-network-application) - The Unifi-network-application software is a powerful, enterprise wireless software engine ideal for high-density client deployments requiring low latency and high uptime performance.
+- [GRCompliance Core](examples/grcompliance) - Self-hosted governance, risk and compliance platform for ISO 27001, NIS2 and other frameworks.
 
 ### Wikis & Knowledge Base
 

@@ -6,7 +6,7 @@ services:
     volumes:
       - ${UPLOAD_LOCATION}:/usr/src/app/upload
       - /etc/localtime:/etc/localtime:ro
-      #- cache:/cache
+      - ${CACHE_LOCATION}:/cache
     env_file:
       - .env
     environment:

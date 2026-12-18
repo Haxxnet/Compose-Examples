@@ -1,0 +1,31 @@
+services:
+  podlocal:
+    image: ghcr.io/jinghaozhao/podlocal:latest
+    container_name: podlocal
+    restart: unless-stopped
+    ports:
+      - 8765:8765
+    volumes:
+      - ${DOCKER_VOLUME_STORAGE:-/mnt/docker-volumes}/podlocal/episodes:/data/episodes
+    environment:
+      # Points to optional Ollama sidecar (`docker compose --profile ollama up -d`)
+      # Override to http://host.docker.internal:11434 to use a host Ollama instance.
+      - OLLAMA_HOST=${OLLAMA_HOST:-http://ollama:11434}
+      # Optional cloud / OpenAI-compatible LLM & Notion REST API credentials:
+      - OPENAI_API_KEY=${OPENAI_API_KEY:-}
+      - OPENAI_BASE_URL=${OPENAI_BASE_URL:-}
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY:-}
+      - NOTION_TOKEN=${NOTION_TOKEN:-}
+      - NOTION_DATABASE_ID=${NOTION_DATABASE_ID:-}
+
+  # Optional 100% local LLM sidecar (`docker compose --profile ollama up -d`):
+  ollama:
+    image: ollama/ollama:latest
+    container_name: podlocal-ollama
+    profiles:
+      - ollama
+    restart: unless-stopped
+    ports:
+      - 11434:11434
+    volumes:
+      - ${DOCKER_VOLUME_STORAGE:-/mnt/docker-volumes}/podlocal/ollama:/root/.ollama

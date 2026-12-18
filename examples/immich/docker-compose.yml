@@ -5,8 +5,8 @@ services:
     container_name: immich-server    
     volumes:
       - ${UPLOAD_LOCATION}:/usr/src/app/upload
-      - /etc/localtime:/etc/localtime:ro
       - ${CACHE_LOCATION}:/cache
+      - /etc/localtime:/etc/localtime:ro
     env_file:
       - .env
     environment:

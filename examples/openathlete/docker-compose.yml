@@ -1,0 +1,84 @@
+services:
+
+  # the web container proxies /api to a service named "api", keep that name
+  api:
+    image: ghcr.io/openathleteorg/openathlete-api:1
+    container_name: openathlete-api
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      - ENV=production
+      - NODE_ENV=production
+      - PORT=3000
+      - DATABASE_URL=postgresql://openathlete:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}@postgres:5432/openathlete
+      - REDIS_URL=redis://redis:6379/0
+      - HASH_PEPPER=${HASH_PEPPER:?set HASH_PEPPER in .env}
+      - JWT_SECRET_KEY=${JWT_SECRET_KEY:?set JWT_SECRET_KEY in .env}
+      - APP_URL=${APP_URL:-http://localhost:8080}
+      - FRONTEND_URL=${APP_URL:-http://localhost:8080}
+      - SIGNUP_MODE=${SIGNUP_MODE:-open}
+    networks:
+      - openathlete-internal
+
+  web:
+    image: ghcr.io/openathleteorg/openathlete-web:1
+    container_name: openathlete-web
+    restart: unless-stopped
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      - 8080:80/tcp
+    expose:
+      - 80
+    networks:
+      - openathlete-internal
+      #- proxy
+    #labels:
+    #  - traefik.enable=true
+    #  - traefik.docker.network=proxy
+    #  - traefik.http.routers.openathlete.rule=Host(`training.example.com`)
+    #  - traefik.http.services.openathlete.loadbalancer.server.port=80
+    #  # Optional part for traefik middlewares
+    #  - traefik.http.routers.openathlete.middlewares=local-ipwhitelist@file
+
+  postgres:
+    image: pgvector/pgvector:pg16
+    container_name: openathlete-postgres
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -d openathlete -U openathlete"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    volumes:
+      - ${DOCKER_VOLUME_STORAGE:-/mnt/docker-volumes}/openathlete/psql:/var/lib/postgresql/data
+    environment:
+      - POSTGRES_USER=openathlete
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      - POSTGRES_DB=openathlete
+    networks:
+      - openathlete-internal
+
+  redis:
+    image: redis:7-alpine
+    container_name: openathlete-redis
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    volumes:
+      - ${DOCKER_VOLUME_STORAGE:-/mnt/docker-volumes}/openathlete/redis:/data
+    networks:
+      - openathlete-internal
+
+networks:
+  openathlete-internal:
+  #proxy:
+  #  external: true

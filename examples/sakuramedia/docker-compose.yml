@@ -1,0 +1,37 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: sakuramedia-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: sakuramedia
+      POSTGRES_USER: sakuramedia
+      POSTGRES_PASSWORD: sakuramedia
+    volumes:
+      - ./sakuramedia-data/postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U sakuramedia -d sakuramedia"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  sakuramedia:
+    image: ghcr.io/tinypinglite/sakuramediabe:latest
+    container_name: sakuramedia
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "38000:8000"
+    environment:
+      PUID: 0
+      PGID: 0
+      TZ: "Asia/Shanghai"
+      # HTTP_PROXY: "http://192.168.1.2:7890"
+      # HTTPS_PROXY: "http://192.168.1.2:7890"
+      # NO_PROXY: "localhost,127.0.0.1,postgres,qdrant,siglip2-embed,joytag-embed,mobileclip-embed"
+    volumes:
+      - ./sakuramedia-data:/data
+      # Replace /mnt with the host parent directory holding your media folders:
+      - /mnt:/mnt

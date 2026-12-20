@@ -135,6 +135,7 @@ A [Large Language Model (LLM)](https://en.wikipedia.org/wiki/Large_language_mode
 
 - [Ollama + Open WebUI](examples/ollama-ui) - Get up and running with Llama 3, Mistral, Gemma, and other large language models using Ollama. Using an interactive, user-friendly WebUI via Open WebUI (formerly known as Ollama WebUI).
 - [Serge](examples/serge) - A web interface for chatting with Alpaca through llama.cpp. Fully dockerized, with an easy to use API.
+- [kwant](examples/kwant) - kwant is an open-source (AGPL-3.0), self-hosted team of AI bots in one Rust binary. Bots hand work to each other, run on a schedule and ask before risky actions. Works with your own AI accounts or a local model.
 
 ### Virtual Private Network (VPN) & Remote Access
 

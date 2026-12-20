@@ -1,0 +1,33 @@
+services:
+
+  kwnt:
+    image: ghcr.io/alexsergivan/kwnt:latest
+    container_name: kwnt
+    hostname: kwnt
+    restart: unless-stopped
+    ports:
+      - 127.0.0.1:8799:8799/tcp
+    expose:
+      - 8799
+    volumes:
+      - ${DOCKER_VOLUME_STORAGE:-/mnt/docker-volumes}/kwnt:/data
+    environment:
+      - TZ=Europe/Berlin
+      # Your HTTPS address once a reverse proxy is in front, e.g. https://kwant.example.com (comma list)
+      - KWNT_ALLOWED_ORIGINS=
+    healthcheck:
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/8799 && printf 'GET /api/health HTTP/1.0\\r\\nHost: localhost\\r\\n\\r\\n' >&3 && head -n 1 <&3 | grep -q ' 200 '"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+    #networks:
+    #  - proxy
+    #labels:
+    #  - traefik.enable=true
+    #  - traefik.docker.network=proxy
+    #  - traefik.http.routers.kwnt.rule=Host(`kwant.example.com`)
+    #  - traefik.http.services.kwnt.loadbalancer.server.port=8799
+
+#networks:
+#  proxy:
+#    external: true

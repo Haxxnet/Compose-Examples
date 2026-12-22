@@ -220,6 +220,7 @@ A [gallery](https://en.wikipedia.org/wiki/Gallery_Software) is software that hel
 - [MemeLord](examples/memelord) - A taggable image meme board written in Python Django with OIDC SSO support.
 - [Photoprism](examples/photoprism) - Personal photo management powered by Go and Google TensorFlow. Browse, organize, and share your personal photo collection, using the latest technologies to automatically tag and find pictures.
 - [Stash](examples/stash) - Stash is a self-hosted webapp written in Go which organizes and serves your porn.
+- [SakuraMedia](examples/sakuramedia) - Self-hosted private media library workbench (Docker + native Windows/macOS/Linux/Android/iOS clients) with read-only scan libraries, NFO support, multi-source metadata scraping, keyframe thumbnail timelines, visual frame search, and STRM export.
 - [LibrePhotos](examples/librephotos) - A self-hosted open source photo management service, with face recognition, geolocation, and more.
 - [Chevereto](examples/chevereto) - Ultimate image sharing software. Create your very own personal image hosting website in just minutes.
 - [WeddingShare](examples/weddingshare) - A place for guests to view and drop pictures of the big day.

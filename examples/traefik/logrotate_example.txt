@@ -4,7 +4,7 @@
 
 compress
 /mnt/docker-volumes/traefik/logs/*.log {
-  size 20M
+  maxsize 20M
   daily
   rotate 14
   missingok
